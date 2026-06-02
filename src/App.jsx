@@ -25,6 +25,13 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>          {/* auth state: login / logout / user */}
         <InterviewProvider>    {/* FIX #3: shared interview state across all pages */}
+          {/* ── Background Orbs ── */}
+  <div className="bg-orb bg-orb-1" />
+  <div className="bg-orb bg-orb-2" />
+  <div className="bg-orb bg-orb-3" />
+  <div className="bg-orb bg-orb-4" />
+  <div className="bg-orb bg-orb-5" />
+  <div className="bg-noise" />
 
           <Navbar />
 

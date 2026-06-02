@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
-import { useParams, Link }    from 'react-router-dom';
-import { reportAPI }          from '../services/api';
-import ScoreRing              from '../components/ScoreRing';
-import FeedbackForm           from '../components/FeedbackForm';
+import { useState, useEffect, useRef } from 'react';
+import { useParams, Link }             from 'react-router-dom';
+import { reportAPI }                   from '../services/api';
+import ScoreRing                       from '../components/ScoreRing';
+import FeedbackForm                    from '../components/FeedbackForm';
 
 const GRADE_INFO = {
   'A+': { color: '#10b981', label: 'Outstanding!' },
@@ -16,28 +16,82 @@ const GRADE_INFO = {
 
 const parseJSON = str => { try { return JSON.parse(str) || []; } catch { return []; } };
 
+const MAX_RETRIES  = 8;   // try up to 8 times
+const RETRY_DELAY  = 2500; // every 2.5 seconds
+
 export default function Report() {
   const { interviewId }    = useParams();
   const [report,       setReport]       = useState(null);
   const [loading,      setLoading]      = useState(true);
   const [error,        setError]        = useState(null);
   const [showFeedback, setShowFeedback] = useState(false);
+  const [retryCount,   setRetryCount]   = useState(0);
+  const [retrying,     setRetrying]     = useState(false);
+  const timerRef = useRef(null);
+
+  // Clear retry timer on unmount
+  useEffect(() => () => clearTimeout(timerRef.current), []);
 
   useEffect(() => {
-    reportAPI.getByInterview(interviewId)
-      .then(r  => setReport(r.data))
-      .catch(() => setError('Report not found or still generating...'))
-      .finally(() => setLoading(false));
+    fetchReport(0);
   }, [interviewId]);
 
-  if (loading) return <div className="spinner" />;
-  if (error)   return (
-    <div className="page">
-      <div className="error-box">⚠️ {error}</div>
-      <Link to="/dashboard" className="btn btn-secondary">← Dashboard</Link>
+  const fetchReport = async (attempt) => {
+    try {
+      setLoading(true);
+      setRetrying(attempt > 0);
+      const r = await reportAPI.getByInterview(interviewId);
+      setReport(r.data);
+      setError(null);
+      setRetrying(false);
+    } catch (err) {
+      const is404 = err?.response?.status === 404;
+
+      if (is404 && attempt < MAX_RETRIES) {
+        // Report still generating — wait and retry
+        setRetryCount(attempt + 1);
+        timerRef.current = setTimeout(() => fetchReport(attempt + 1), RETRY_DELAY);
+      } else {
+        setError(is404
+          ? 'Report could not be generated. Please try again from History.'
+          : 'Something went wrong loading the report.'
+        );
+        setRetrying(false);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ── Loading / Retry state ──────────────────────────
+  if (loading || retrying) return (
+    <div className="page" style={{ textAlign: 'center', paddingTop: '60px' }}>
+      <div className="spinner" />
+      <p style={{ color: '#64748b', fontSize: '13px', marginTop: '16px' }}>
+        {retrying
+          ? `⏳ Report is generating... (attempt ${retryCount}/${MAX_RETRIES})`
+          : 'Loading report...'}
+      </p>
     </div>
   );
 
+  // ── Error state ───────────────────────────────────
+  if (error) return (
+    <div className="page">
+      <div className="error-box">⚠️ {error}</div>
+      <div style={{ display: 'flex', gap: '10px', marginTop: '12px' }}>
+        <button
+          className="btn btn-primary"
+          onClick={() => { setError(null); setLoading(true); fetchReport(0); }}
+        >
+          🔄 Retry
+        </button>
+        <Link to="/dashboard" className="btn btn-secondary">← Dashboard</Link>
+      </div>
+    </div>
+  );
+
+  // ── Report UI ─────────────────────────────────────
   const gInfo = GRADE_INFO[report.overallGrade] || { color: '#64748b', label: '' };
 
   return (
@@ -72,27 +126,21 @@ export default function Report() {
       <div className="card" style={{ marginBottom: '12px' }}>
         <h3 style={{ color: '#10b981', fontWeight: '800', marginBottom: '10px' }}>✅ Strengths</h3>
         {parseJSON(report.strengths).map((s, i) => (
-          <p key={i} style={{ fontSize: '13px', color: '#d1fae5', padding: '6px 0', borderBottom: '1px solid #1f293740', lineHeight: '1.6' }}>
-            • {s}
-          </p>
+          <p key={i} style={{ fontSize: '13px', color: '#d1fae5', padding: '6px 0', borderBottom: '1px solid #1f293740', lineHeight: '1.6' }}>• {s}</p>
         ))}
       </div>
 
       <div className="card" style={{ marginBottom: '12px' }}>
         <h3 style={{ color: '#ef4444', fontWeight: '800', marginBottom: '10px' }}>⚠️ Areas to Improve</h3>
         {parseJSON(report.weaknesses).map((w, i) => (
-          <p key={i} style={{ fontSize: '13px', color: '#fecaca', padding: '6px 0', borderBottom: '1px solid #1f293740', lineHeight: '1.6' }}>
-            • {w}
-          </p>
+          <p key={i} style={{ fontSize: '13px', color: '#fecaca', padding: '6px 0', borderBottom: '1px solid #1f293740', lineHeight: '1.6' }}>• {w}</p>
         ))}
       </div>
 
       <div className="card" style={{ marginBottom: '12px' }}>
         <h3 style={{ color: '#3b82f6', fontWeight: '800', marginBottom: '10px' }}>💡 Recommendations</h3>
         {parseJSON(report.recommendations).map((r, i) => (
-          <p key={i} style={{ fontSize: '13px', color: '#bfdbfe', padding: '6px 0', borderBottom: '1px solid #1f293740', lineHeight: '1.6' }}>
-            {i + 1}. {r}
-          </p>
+          <p key={i} style={{ fontSize: '13px', color: '#bfdbfe', padding: '6px 0', borderBottom: '1px solid #1f293740', lineHeight: '1.6' }}>{i + 1}. {r}</p>
         ))}
       </div>
 
@@ -102,15 +150,8 @@ export default function Report() {
         </div>
       )}
 
-      {/* FIX #1: zIndex is a plain number — not zIndex: 200' (broken template literal) */}
       {showFeedback && (
-        <div style={{
-          position: 'fixed', inset: 0,
-          background: '#000000bb',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          zIndex: 200,    // ← FIX #1: was 200' (broken)
-          padding: '20px',
-        }}>
+        <div style={{ position: 'fixed', inset: 0, background: '#000000bb', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200, padding: '20px' }}>
           <div className="card" style={{ width: '100%', maxWidth: '440px' }}>
             <FeedbackForm interviewId={interviewId} onClose={() => setShowFeedback(false)} />
           </div>
