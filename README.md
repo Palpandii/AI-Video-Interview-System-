@@ -1,16 +1,91 @@
-# React + Vite
+🎯 VideoInterview AI — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+AI-Powered Video Interview Practice Platform | React 18 + Vite
 
-Currently, two official plugins are available:
+🚀 About The Project:
+VideoInterview AI is a full-stack AI-powered interview practice platform that helps candidates master their interview skills through real-time AI feedback, video recording, and detailed performance analysis.
+This repository contains the React Frontend of the application.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+✨ Features:
 
-## React Compiler
+🎤 Video & Audio Recording — Record answers using WebCam & Microphone
+🤖 AI-Powered Analysis — Real-time feedback powered by Groq AI (LLaMA 3.1)
+📊 Detailed Score Reports — Communication, Confidence, Grammar scoring
+📋 Multiple Interview Categories — Technical, HR, Behavioral, Mixed
+🏆 Interview History — Track progress over time
+🔐 JWT Authentication — Secure login & registration
+🌙 Deep Purple Aurora UI — Professional dark theme with animations
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+🛠️ Tech Stack:
 
-## Expanding the ESLint configuration
+Technology         Version           Purpose
+React                18         Frontend Framework
+Vite                 5          Build Tool
+React Router         v6         Navigation
+Axios              latest       API Calls
+Web Speech API     Native       Voice Transcript
+MediaRecorder API  Native       Video Recording
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+📁 Project Structure:
+
+src/
+├── components/
+│   ├── Navbar.jsx
+│   ├── ProtectedRoute.jsx
+│   ├── ScoreRing.jsx
+│   ├── QuestionCard.jsx
+│   └── FeedbackForm.jsx
+├── context/
+│   ├── AuthContext.jsx
+│   └── InterviewContext.jsx
+├── pages/
+│   ├── Home.jsx
+│   ├── Login.jsx
+│   ├── Register.jsx
+│   ├── Dashboard.jsx
+│   ├── Setup.jsx
+│   ├── Interview.jsx
+│   ├── Analysis.jsx
+│   ├── Report.jsx
+│   ├── History.jsx
+│   └── Admin.jsx
+├── services/
+│   └── api.js
+└── main.jsx
+
+⚙️ Getting Started:
+
+Prerequisites
+Node.js 18+
+npm or yarn
+Backend server running (see backend repo)
+
+Installation:
+
+# Clone the repository
+git clone https://github.com/Palpandii/AI-Video-Interview-System-.git
+
+# Navigate to project
+cd AI-Video-Interview-System-
+
+# Install dependencies
+npm install
+
+# Start development server
+npm run dev
+
+🔗 Backend Repository:
+
+The Spring Boot backend is required to run this application.
+
+👉 VideoInterview AI — Backend
+
+👨‍💻 Developer:
+Palpandi M — Java Full Stack Developer
+
+🏢 Developed At:
+Scope Tech Software Solution
+
+JWT
+—
+Auth Token
