@@ -25,7 +25,9 @@ React Router         v6         Navigation
 Axios              latest       API Calls
 Web Speech API     Native       Voice Transcript
 MediaRecorder API  Native       Video Recording
+JWT                  —          Auth Token
 
+                 
 📁 Project Structure:
 
 src/
@@ -86,6 +88,3 @@ Palpandi M — Java Full Stack Developer
 🏢 Developed At:
 Scope Tech Software Solution
 
-JWT
-—
-Auth Token
